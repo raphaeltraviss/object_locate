@@ -3,4 +3,5 @@
   <string name="scaffold_ready">Scaffold ready</string>
   <string name="new_detect">New Detect</string>
   <string name="stop_detect">Stop Detect</string>
+  <string name="sessions_empty">No previous sessions</string>
 </resources>
