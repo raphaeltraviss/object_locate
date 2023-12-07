@@ -34,11 +34,16 @@ class SessionsDrawerFragment : Fragment() {
   override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
     super.onViewCreated(view, savedInstanceState)
 
-    binding.sessionsList.layoutManager = LinearLayoutManager(requireContext())
+    val adapter = SessionsAdapter()
+    binding.sessionsList.apply {
+      layoutManager = LinearLayoutManager(requireContext())
+      this.adapter = adapter
+    }
 
     viewLifecycleOwner.lifecycleScope.launch {
       viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
         viewModel.sessions.collect { sessions ->
+          adapter.submitList(sessions)
           binding.emptyState.visibility = if (sessions.isEmpty()) View.VISIBLE else View.GONE
         }
       }
