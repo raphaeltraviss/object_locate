@@ -9,6 +9,7 @@ import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import com.skyleafdesign.locateobject.MainActivity
 import com.skyleafdesign.locateobject.R
 import com.skyleafdesign.locateobject.databinding.FragmentDetectBinding
 import dagger.hilt.android.AndroidEntryPoint
@@ -33,6 +34,10 @@ class DetectFragment : Fragment() {
 
   override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
     super.onViewCreated(view, savedInstanceState)
+
+    binding.openDrawerButton.setOnClickListener {
+      (requireActivity() as MainActivity).openDrawer()
+    }
 
     binding.newDetectButton.setOnClickListener {
       val state = viewModel.uiState.value
