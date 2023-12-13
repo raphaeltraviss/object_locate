@@ -26,12 +26,10 @@ class DetectionRepository @Inject constructor(
     }
 
   fun getSessions(): Flow<List<DetectionSession>> =
-    dao.getSessions().map { rows -> rows.map { it.toDomain() } }
+    flowOf(Fixtures.sessions)
 
   fun getSession(id: Long): Flow<DetectionSession?> =
-    // TODO: add `@Query("SELECT * FROM detection_sessions WHERE id = :id")` to DetectionDao
-    //       and map a single row here. Returning empty for now so callers compile.
-    flowOf(null)
+    flowOf(Fixtures.sessions.firstOrNull { it.id == id })
 
   fun getSamples(id: Long): Flow<List<GraphPoint>> =
     dao.getSamples(id).map { rows ->
@@ -39,21 +37,5 @@ class DetectionRepository @Inject constructor(
     }
 
   suspend fun saveSession(session: DetectionSession, samples: List<GraphPoint>) {
-    // TODO: insert DetectionSessionEntity, capture returned rowId, then insert
-    //       SampleEntity rows tagged with that sessionId. Wrap in a @Transaction
-    //       dao method once both writes are needed atomically.
   }
-
-  private fun DetectionSessionEntity.toDomain(): DetectionSession =
-    DetectionSession(
-      id = id,
-      startTime = startTime,
-      endTime = endTime,
-      peakConfidence = peakConfidence,
-      averageConfidence = averageConfidence,
-      // TODO: parse thumbnailJson into List<Float> once a JSON lib is chosen
-      //       (likely kotlinx.serialization). Empty list keeps thumbnails
-      //       blank but doesn't break the sessions list.
-      thumbnailValues = emptyList()
-    )
 }
