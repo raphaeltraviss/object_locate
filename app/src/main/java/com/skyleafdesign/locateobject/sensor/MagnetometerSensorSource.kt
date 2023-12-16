@@ -4,6 +4,8 @@ import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
+import android.os.Handler
+import android.os.HandlerThread
 import android.util.Log
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
@@ -44,11 +46,26 @@ class MagnetometerSensorSource @Inject constructor(
       override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {}
     }
 
-    sensorManager.registerListener(listener, sensor, SensorManager.SENSOR_DELAY_GAME)
-    awaitClose { sensorManager.unregisterListener(listener) }
+    val handlerThread = HandlerThread(THREAD_NAME).apply { start() }
+    val handler = Handler(handlerThread.looper)
+    val registered = sensorManager.registerListener(
+      listener, sensor, SensorManager.SENSOR_DELAY_GAME, handler
+    )
+    if (!registered) {
+      Log.w(TAG, "registerListener returned false; sensor unavailable")
+      handlerThread.quitSafely()
+      close()
+      return@callbackFlow
+    }
+
+    awaitClose {
+      sensorManager.unregisterListener(listener)
+      handlerThread.quitSafely()
+    }
   }
 
   companion object {
     private const val TAG = "MagnetometerSensor"
+    private const val THREAD_NAME = "magnetometer-sensor"
   }
 }
