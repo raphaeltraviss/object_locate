@@ -9,6 +9,7 @@ import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 import javax.inject.Inject
+import kotlin.math.sqrt
 
 class MagnetometerSensorSource @Inject constructor(
   private val sensorManager: SensorManager
@@ -31,7 +32,13 @@ class MagnetometerSensorSource @Inject constructor(
     val listener = object : SensorEventListener {
       override fun onSensorChanged(event: SensorEvent) {
         val v = event.values
-        Log.d(TAG, "x=${v[0]} y=${v[1]} z=${v[2]}")
+        val magnitude = sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2])
+        trySend(
+          SensorReading(
+            timestampMillis = event.timestamp / 1_000_000L,
+            rawValue = magnitude
+          )
+        )
       }
 
       override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {}
