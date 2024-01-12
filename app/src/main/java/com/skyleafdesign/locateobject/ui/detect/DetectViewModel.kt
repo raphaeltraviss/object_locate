@@ -30,9 +30,15 @@ class DetectViewModel @Inject constructor(
     detectionJob = repository.observeDetection()
       .onEach { point ->
         _uiState.update { state ->
+          val newPoints = (state.points + point).takeLast(GRAPH_BUFFER_SIZE)
+          val cutoff = point.timestampMillis - SMOOTHING_WINDOW_MS
+          val window = newPoints.filter { it.timestampMillis >= cutoff }
+          val smoothedConfidence = window.map { it.confidence.toDouble() }.average().toFloat()
+          val smoothedRawValue = window.map { it.rawValue.toDouble() }.average().toFloat()
           state.copy(
-            points = (state.points + point).takeLast(GRAPH_BUFFER_SIZE),
-            currentConfidence = point.confidence
+            points = newPoints,
+            currentConfidence = smoothedConfidence,
+            currentRawValue = smoothedRawValue
           )
         }
       }
@@ -61,5 +67,6 @@ class DetectViewModel @Inject constructor(
 
   companion object {
     private const val GRAPH_BUFFER_SIZE = 300
+    private const val SMOOTHING_WINDOW_MS = 300L
   }
 }

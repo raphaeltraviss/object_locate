@@ -48,6 +48,7 @@ class DetectFragment : Fragment() {
       viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
         viewModel.uiState.collect { state ->
           binding.liveGraph.submitPoints(state.points)
+          binding.liveGraph.setCurrentReading(state.currentRawValue, state.currentConfidence, "µT")
           binding.newDetectButton.setText(
             if (state.isDetecting) R.string.stop_detect else R.string.new_detect
           )

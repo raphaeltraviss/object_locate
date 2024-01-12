@@ -21,7 +21,8 @@ class DetectionRepository @Inject constructor(
     sensorSource.readings().map { reading ->
       GraphPoint(
         timestampMillis = reading.timestampMillis,
-        confidence = calculator.confidence(reading.rawValue)
+        confidence = calculator.confidence(reading.rawValue),
+        rawValue = reading.rawValue
       )
     }
 
